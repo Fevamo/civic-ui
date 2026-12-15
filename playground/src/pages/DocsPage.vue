@@ -7,9 +7,9 @@ import { guides, counts } from '../data/catalog'
     <header class="pg-page-header">
       <h1>Documentation</h1>
       <p class="pg-lead">
-        Five short guides cover installing Civic UI, theming it, and the accessibility and security
-        guarantees behind the components. The API reference for every component is generated from
-        its source.
+        Short guides cover installing Civic UI, theming it, the utility classes, the audit for your
+        own project, and the accessibility and security guarantees behind the components. The API
+        reference for every component is generated from its source.
       </p>
     </header>
 

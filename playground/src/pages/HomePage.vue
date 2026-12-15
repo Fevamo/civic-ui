@@ -11,7 +11,7 @@ const links = [
   {
     href: '/docs',
     title: 'Documentation',
-    text: 'Install, theme and ship an accessible interface in five short guides.'
+    text: 'Install, theme and ship an accessible interface, with short guides.'
   },
   {
     href: '/components',

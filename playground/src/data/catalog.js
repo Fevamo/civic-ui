@@ -169,6 +169,18 @@ export const guides = [
     title: 'Composables',
     summary: 'Toast, cookie consent, color mode, focus trap and the rest.',
     page: 'Composables'
+  },
+  {
+    slug: 'utilities',
+    title: 'Utilities',
+    summary: 'The layout and text classes that ship with the stylesheet.',
+    page: 'Utilities'
+  },
+  {
+    slug: 'audit',
+    title: 'Project audit',
+    summary: 'Check your own project for accessibility and security problems.',
+    page: 'Audit'
   }
 ]
 

@@ -5,12 +5,14 @@ import Theming from '../docs/Theming.vue'
 import Accessibility from '../docs/Accessibility.vue'
 import Security from '../docs/Security.vue'
 import Composables from '../docs/Composables.vue'
+import Utilities from '../docs/Utilities.vue'
+import Audit from '../docs/Audit.vue'
 
 const props = defineProps({
   guide: { type: Object, required: true }
 })
 
-const pages = { GettingStarted, Theming, Accessibility, Security, Composables }
+const pages = { GettingStarted, Theming, Accessibility, Security, Composables, Utilities, Audit }
 const page = computed(() => pages[props.guide.page])
 </script>
 
