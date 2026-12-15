@@ -4,6 +4,9 @@
 // src/examples/<ComponentName>.vue. Adding a component plus its example is
 // all it takes to get a documented page; nothing here needs editing.
 import api from 'virtual:civic-catalog'
+import { guides } from './guides'
+
+export { guides }
 
 const demoModules = import.meta.glob('../examples/*.vue', { eager: true })
 const sourceModules = import.meta.glob('../examples/*.vue', { eager: true, query: '?raw', import: 'default' })
@@ -139,50 +142,6 @@ export const groupLabel = (entry) => {
   return componentGroups.find((g) => g.key === entry.group)?.label ?? entry.group
 }
 
-export const guides = [
-  {
-    slug: 'getting-started',
-    title: 'Getting started',
-    summary: 'Install the package, register the components and build a first page.',
-    page: 'GettingStarted'
-  },
-  {
-    slug: 'theming',
-    title: 'Theming',
-    summary: 'Design tokens, palette generation, section themes, dark mode and fonts.',
-    page: 'Theming'
-  },
-  {
-    slug: 'accessibility',
-    title: 'Accessibility',
-    summary: 'What the library implements against WCAG 2.2 AA, EN 301 549 and BITV 2.0.',
-    page: 'Accessibility'
-  },
-  {
-    slug: 'security',
-    title: 'Security',
-    summary: 'The two untrusted-data sinks, the sanitizers, and recommended headers.',
-    page: 'Security'
-  },
-  {
-    slug: 'composables',
-    title: 'Composables',
-    summary: 'Toast, cookie consent, color mode, focus trap and the rest.',
-    page: 'Composables'
-  },
-  {
-    slug: 'utilities',
-    title: 'Utilities',
-    summary: 'The layout and text classes that ship with the stylesheet.',
-    page: 'Utilities'
-  },
-  {
-    slug: 'audit',
-    title: 'Project audit',
-    summary: 'Check your own project for accessibility and security problems.',
-    page: 'Audit'
-  }
-]
 
 export const guideFor = (slug) => guides.find((guide) => guide.slug === slug)
 
