@@ -9,6 +9,7 @@ import CatalogPage from './pages/CatalogPage.vue'
 import DetailPage from './pages/DetailPage.vue'
 import DocsPage from './pages/DocsPage.vue'
 import DocPage from './pages/DocPage.vue'
+import SearchPage from './pages/SearchPage.vue'
 import NotFoundPage from './pages/NotFoundPage.vue'
 import DemoPage from './pages/DemoPage.vue'
 
@@ -31,6 +32,7 @@ const page = computed(() => {
   if (r.name === 'detail') return byName.has(r.slug) ? DetailPage : NotFoundPage
   if (r.name === 'docs') return DocsPage
   if (r.name === 'doc') return guideFor(r.slug) ? DocPage : NotFoundPage
+  if (r.name === 'search') return SearchPage
   if (r.name === 'demo') return byName.has(r.slug) ? DemoPage : NotFoundPage
   return NotFoundPage
 })
@@ -51,6 +53,7 @@ watchEffect(() => {
   if (r.name === 'catalog') title = `${r.kind === 'section' ? 'Sections' : 'Components'} | Civic UI`
   if (r.name === 'docs') title = 'Documentation | Civic UI'
   if (r.name === 'doc') title = `${guideFor(r.slug)?.title ?? 'Documentation'} | Civic UI`
+  if (r.name === 'search') title = 'Search | Civic UI'
   if (r.name === 'detail') title = `${byName.get(r.slug)?.name ?? 'Not found'} | Civic UI`
   if (r.name === 'demo') title = `${byName.get(r.slug)?.name ?? 'Demo'} demo | Civic UI`
   if (r.name === 'not-found') title = 'Page not found | Civic UI'
@@ -63,7 +66,8 @@ const footerColumns = [
     links: [
       { label: 'Documentation', href: '/docs' },
       { label: 'Components', href: '/components' },
-      { label: 'Sections', href: '/sections' }
+      { label: 'Sections', href: '/sections' },
+      { label: 'Search', href: '/search' }
     ]
   },
   {
@@ -99,8 +103,8 @@ const footerColumns = [
       </template>
       <template #actions>
         <div class="pg-header__actions">
+          <AppButton variant="ghost" size="sm" href="/search">Search</AppButton>
           <ColorModeToggle size="sm" />
-          <AppButton variant="ghost" size="sm" href="https://github.com/fevamo/civic-ui" new-tab>GitHub</AppButton>
         </div>
       </template>
     </SiteHeader>

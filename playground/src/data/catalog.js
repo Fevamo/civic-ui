@@ -186,7 +186,45 @@ export const guides = [
 
 export const guideFor = (slug) => guides.find((guide) => guide.slug === slug)
 
+// One flat list for the search page: every component, section and guide with
+// the words a visitor is likely to type. Built from the same sources as the
+// catalog, so a new component or guide is searchable without an edit here.
+export const searchIndex = [
+  ...catalog.map((entry) => ({
+    name: entry.name,
+    text: entry.summary,
+    href: entry.href,
+    kind: entry.kind === 'section' ? 'Section' : entry.kind === 'layout' ? 'Layout' : 'Component'
+  })),
+  ...guides.map((guide) => ({
+    name: guide.title,
+    text: guide.summary,
+    href: `/docs/${guide.slug}`,
+    kind: 'Guide'
+  }))
+]
+
+// Every word must appear somewhere in the entry, so "form label" finds the
+// form components and "dark mode" finds the theming guide. A name match
+// sorts above a match in the summary only.
+export function searchEntries(term) {
+  const needle = term.trim().toLowerCase()
+  if (!needle) return []
+  const words = needle.split(/\s+/)
+  return searchIndex
+    .filter((item) => {
+      const haystack = `${item.name} ${item.text} ${item.kind}`.toLowerCase()
+      return words.every((word) => haystack.includes(word))
+    })
+    .sort((a, b) => {
+      const aName = a.name.toLowerCase().includes(needle) ? 0 : 1
+      const bName = b.name.toLowerCase().includes(needle) ? 0 : 1
+      return aName - bName || a.name.localeCompare(b.name)
+    })
+}
+
 export const counts = {
   components: entriesOf('component').length,
-  sections: entriesOf('section').length
+  sections: entriesOf('section').length,
+  guides: guides.length
 }

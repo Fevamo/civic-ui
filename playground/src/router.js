@@ -1,4 +1,4 @@
-// Small path-based router. The playground needs five route shapes, not a
+// Small path-based router. The playground needs six route shapes, not a
 // router dependency, so this is a reactive path plus one click handler that
 // lets ordinary <a href> links navigate client-side.
 import { computed, ref } from 'vue'
@@ -10,7 +10,14 @@ function currentPath() {
   return path.replace(/\/+$/, '') || '/'
 }
 
+// The query string without its `?`, kept apart from the path so route
+// matching stays a plain string comparison. Only /search uses it.
+function currentQuery() {
+  return window.location.search.replace(/^\?/, '')
+}
+
 export const path = ref(typeof window === 'undefined' ? '/' : currentPath())
+export const query = ref(typeof window === 'undefined' ? '' : currentQuery())
 
 export const route = computed(() => {
   const p = path.value
@@ -18,6 +25,7 @@ export const route = computed(() => {
   if (p === '/components') return { name: 'catalog', kind: 'component', path: p }
   if (p === '/sections') return { name: 'catalog', kind: 'section', path: p }
   if (p === '/docs') return { name: 'docs', path: p }
+  if (p === '/search') return { name: 'search', path: p }
 
   const detail = p.match(/^\/(components|sections)\/([\w-]+)$/)
   if (detail) {
@@ -39,10 +47,12 @@ export const route = computed(() => {
 })
 
 export function navigate(to) {
-  const next = to.replace(/\/+$/, '') || '/'
-  if (next !== path.value) {
-    window.history.pushState(null, '', BASE + next)
+  const [target, search = ''] = to.split('?')
+  const next = target.replace(/\/+$/, '') || '/'
+  if (next !== path.value || search !== query.value) {
+    window.history.pushState(null, '', BASE + next + (search ? `?${search}` : ''))
     path.value = next
+    query.value = search
     window.scrollTo(0, 0)
   }
 }
@@ -50,6 +60,7 @@ export function navigate(to) {
 if (typeof window !== 'undefined') {
   window.addEventListener('popstate', () => {
     path.value = currentPath()
+    query.value = currentQuery()
     window.scrollTo(0, 0)
   })
 
@@ -71,10 +82,10 @@ if (typeof window !== 'undefined') {
     if (!href.startsWith('/') || href.startsWith('//')) return
 
     const url = new URL(href, window.location.origin)
-    if (!/^(\/(components|sections|docs)(\/[\w-]+)?|\/)$/.test(url.pathname)) return
+    if (!/^(\/(components|sections|docs)(\/[\w-]+)?|\/search|\/)$/.test(url.pathname)) return
 
     event.preventDefault()
-    navigate(url.pathname)
+    navigate(url.pathname + url.search)
     const target = url.hash && document.getElementById(url.hash.slice(1))
     if (target) target.scrollIntoView()
   })

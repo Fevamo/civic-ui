@@ -43,8 +43,8 @@ const require = createRequire(import.meta.url)
 const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']
 const DESKTOP = { width: 1280, height: 800 }
 const REFLOW = { width: 320, height: 640 }
-const START_ROUTES = ['/', '/components', '/sections', '/docs', '/docs/getting-started']
-const ROUTE_PATTERN = /^\/(?:(?:components|sections|docs|demo)(?:\/[\w-]+)?)?$/
+const START_ROUTES = ['/', '/components', '/sections', '/docs', '/docs/getting-started', '/search']
+const ROUTE_PATTERN = /^\/(?:(?:components|sections|docs|demo)(?:\/[\w-]+)?|search)?$/
 
 const args = parseArgs(process.argv.slice(2))
 const cleanup = []
@@ -186,7 +186,8 @@ const INTERACTIONS = [
   ['Tooltip: hoverable, Escape closes it, text is the trigger description (1.4.13, 4.1.2)', checkTooltip],
   ['Tooltip: a long text wraps inside a 320px viewport (1.4.10)', checkTooltipReflow],
   ['CookieConsent: no focused element fully hidden, modal and non-modal (2.4.11)', checkCookieConsent],
-  ['Dropdown/Popover: close when Tab leaves them, focus stays put (2.4.3)', checkMenusCloseOnFocusOut]
+  ['Dropdown/Popover: close when Tab leaves them, focus stays put (2.4.3)', checkMenusCloseOnFocusOut],
+  ['Search: a term in the field lists the matching pages and lands in the URL', checkSearch]
 ]
 
 async function runInteractions(cdp, origin) {
@@ -255,6 +256,37 @@ async function checkTooltip(page, origin) {
       if (description !== text) fails.push(`${where}: trigger description is "${description}", expected "${text}"`)
     }
   }
+  return fails
+}
+
+// The search page is the only way to reach a component from a guide, so it
+// has to work with the keyboard alone: type, Enter, results.
+async function checkSearch(page, origin) {
+  const fails = []
+  await page.viewport(DESKTOP)
+  await page.load(`${origin}/search`)
+  const input = 'document.querySelector(".cui-search-field input")'
+  if (!(await page.eval(`!!${input}`))) return ['no search field on /search']
+
+  await page.eval(`${input}.focus()`)
+  await page.eval(`(() => {
+    const el = ${input}
+    el.value = 'modal'
+    el.dispatchEvent(new Event('input', { bubbles: true }))
+    return true
+  })()`)
+  await page.settle()
+  await page.key('Enter')
+
+  const url = await page.eval('location.pathname + location.search')
+  if (!url.includes('q=modal')) fails.push(`submitting the form did not put the term in the URL (${url})`)
+
+  const links = await page.eval(`[...document.querySelectorAll('.pg-row')].map((a) => a.getAttribute('href'))`)
+  if (!links.includes('/components/Modal')) fails.push(`"modal" did not list the Modal component (got ${links.join(', ') || 'nothing'})`)
+
+  const count = await page.eval(`document.querySelector('.pg-filter-count')?.textContent.trim() ?? ''`)
+  if (!/\d+ results? for "modal"/.test(count)) fails.push(`the result count does not describe the search: "${count}"`)
+
   return fails
 }
 
