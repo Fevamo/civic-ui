@@ -13,7 +13,7 @@ Civic UI is used on public-sector websites, where accessibility, privacy and sec
 
 ## Ways to contribute
 
-- **Bugs and feature requests:** open an [issue](https://github.com/0brick/civic-ui/issues).
+- **Bugs and feature requests:** open an [issue](https://github.com/fevamo/civic-ui/issues).
 - **Security vulnerabilities:** never in a public issue. See [SECURITY.md](SECURITY.md).
 - **Documentation:** fixes to [`docs/`](docs/README.md) are welcome as small, standalone pull requests.
 - **Code:** bug fixes, new components or sections, accessibility and security improvements.
@@ -21,7 +21,7 @@ Civic UI is used on public-sector websites, where accessibility, privacy and sec
 ## Setup
 
 ```bash
-git clone https://github.com/0brick/civic-ui.git
+git clone https://github.com/fevamo/civic-ui.git
 cd civic-ui
 npm install
 npm run dev
@@ -36,7 +36,7 @@ npm run dev
 3. Put every visible and screen-reader-only text into `src/locales/en.js` **and** `src/locales/de.js`.
 4. Write tests in `test/` and add an axe fixture in `test/a11y/axe.spec.js` (the suite fails for an exported component without one). Cover open, empty and error states.
 5. Write the doc page in `docs/components/<group>/` or `docs/sections/` and add one line to [`docs/README.md`](docs/README.md).
-6. Add the registry entry and example files to the playground (`playground/src/registry/`, `playground/src/examples/`).
+6. Add one example file to `playground/src/examples/`, named exactly after the component. The catalog, the source code block and the props table pick it up automatically.
 7. Run `npm run docs:index` to regenerate [`docs/component-index.md`](docs/component-index.md).
 
 ## Before opening a pull request

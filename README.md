@@ -1,6 +1,6 @@
 # Civic UI
 
-[![CI](https://github.com/0brick/civic-ui/actions/workflows/ci.yml/badge.svg)](https://github.com/0brick/civic-ui/actions/workflows/ci.yml)
+[![CI](https://github.com/fevamo/civic-ui/actions/workflows/ci.yml/badge.svg)](https://github.com/fevamo/civic-ui/actions/workflows/ci.yml)
 [![npm](https://img.shields.io/npm/v/civic-ui)](https://www.npmjs.com/package/civic-ui)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
@@ -10,7 +10,7 @@ Accessible Vue 3 components and page sections for public-sector and institutiona
 - **Components** for everything in between: buttons, forms, tables, navigation, overlays, feedback.
 - **A webapp kit** (`AppShell`, `Sidebar`, `DataTable`, `StatCard`) so internal tools share the design system of the public site.
 
-[![Civic UI playground: component and section catalog](docs/assets/screenshot.jpg)](https://civic.servergedoens.de)
+Playground and documentation: [civic.fevamo.de](https://civic.fevamo.de)
 
 ## Built for public-sector requirements
 
@@ -65,12 +65,12 @@ See [Getting started](docs/getting-started.md) for the full setup.
 
 - [Documentation index](docs/README.md): one page per component and section, with prop tables and examples.
 - [Component index](docs/component-index.md): props, slots and dependencies of every component, generated from the source.
-- [Playground](https://civic.servergedoens.de): every component and section live, with copy-pasteable code.
+- [Playground](https://civic.fevamo.de): every component and section live, with copy-pasteable code and a generated API reference.
 
 ## Development
 
 ```bash
-git clone https://github.com/0brick/civic-ui.git
+git clone https://github.com/fevamo/civic-ui.git
 cd civic-ui
 npm install
 npm run dev          # playground at http://localhost:5173

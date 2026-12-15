@@ -63,9 +63,9 @@ Every mode runs through the same two passes before `generatePalette()` returns:
 
 `generatePalette()` throws if `bg` is given a dark color: that's what `[data-cui-theme="dark"]` (above) is for; the page background specifically stays light so the many components that render a crisp white card/input surface on top of it keep working.
 
-### Trying it live
+### Trying it in your own app
 
-The playground's **Theme** tab (`npm run dev`, then the "Theme" nav tab) is a full interactive configurator for all four modes against the real components, with a live contrast report: the fastest way to see what a given brand color actually produces before wiring it into your app.
+Call `generatePalette()` with your brand color and read `result.tokens` or `result.contrast.checks` before you wire it in: every pairing the components render is listed with its ratio, so you can see what the palette actually produces. The playground itself runs on the default palette; its [Theming guide](https://civic.fevamo.de/docs/theming) documents the same API.
 
 ### Applying it
 
