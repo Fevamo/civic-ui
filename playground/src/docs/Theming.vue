@@ -46,6 +46,27 @@ const surfaces = `:root {
   --cui-surface: #fffdf8;
   --cui-surface-glass: rgb(255 253 248 / 0.9);
 }`
+
+const themeHelpers = `import { sectionThemes, themeRoles, resolveBackground } from 'civic-ui'
+
+sectionThemes.navy   // { bg, text, heading, eyebrow }
+themeRoles.primary   // 'navy': the role alias of a theme key
+
+resolveBackground('primary')      // { type: 'theme', key: 'navy', bg, text, heading, eyebrow }
+resolveBackground('#123456')      // { type: 'color', bg: '#123456' }
+resolveBackground('/hero.jpg')    // { type: 'image', image: '/hero.jpg' }
+resolveBackground('rgb(0 0 0) url(x)') // null: looks like a color, does not parse`
+
+const contrast = `import { getContrastRatio, checkContrast, ensureContrast, CONTRAST } from 'civic-ui'
+
+getContrastRatio('#001d35', '#ffffff')   // 17.11
+
+checkContrast('#767676', '#ffffff')
+// { ratio: 4.54, aaText: true, aaLarge: true, aaaText: false, ui: true }
+
+ensureContrast('#767676', '#ffffff')     // unchanged: already passes
+ensureContrast('#aaaaaa', '#ffffff')     // '#747474': darkened to 4.5:1
+ensureContrast('#aaaaaa', '#ffffff', CONTRAST.AAA_TEXT) // '#585858': 7:1 instead`
 </script>
 
 <template>
@@ -148,6 +169,32 @@ const surfaces = `:root {
       <code>background</code> also accepts a raw CSS color or an image URL. A raw color has no
       curated pair, so the section derives one with <code>deriveContrastText()</code> and stays
       readable even when you pass a light color.
+    </p>
+
+    <h2>Theme helpers</h2>
+    <p>
+      The same lookup the sections use is exported, for a component of your own that takes a
+      <code>background</code> value. <code>sectionThemes</code> holds the shipped themes,
+      <code>themeRoles</code> maps a role name such as <code>primary</code> to its theme key, and
+      <code>resolveBackground()</code> turns a theme key, a role, a CSS color or an image URL into
+      the values to render. A value that looks like a color but does not parse returns
+      <code>null</code>, so a broken color falls back to your default instead of rendering an
+      unreadable block. Anything else is treated as an image URL.
+    </p>
+    <CodeBlock :code="themeHelpers" />
+
+    <h2>Contrast checks</h2>
+    <p>
+      The palette engine checks every pairing it generates. The same functions are exported, so a
+      project can check its own colors, for example in a test:
+    </p>
+    <CodeBlock :code="contrast" />
+    <p>
+      <code>CONTRAST</code> holds the thresholds the library designs against: <code>AA_TEXT</code>
+      (4.5), <code>AA_LARGE</code> (3), <code>AAA_TEXT</code> (7), <code>AAA_LARGE</code> (4.5) and
+      <code>UI</code> (3, for focus rings and meaningful borders).
+      <code>ensureContrast()</code> keeps hue and saturation and moves only the lightness, so a
+      brand color stays recognisable.
     </p>
 
     <h2>Surfaces</h2>

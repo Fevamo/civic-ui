@@ -85,7 +85,9 @@ ${'</'}script>
     <CodeBlock :code="german" />
     <p>
       <code>configureI18n()</code> also accepts a partial object to change single texts, and a
-      component's own label prop still wins for that instance.
+      component's own label prop still wins for that instance. <code>resetI18n()</code> drops every
+      override and returns to the built-in English catalog, which is what a test wants between
+      cases.
     </p>
 
     <h2>Use your router</h2>

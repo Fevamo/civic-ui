@@ -38,6 +38,18 @@ ${'</'}script>
 const focusTrap = `const container = ref(null)
 const open = ref(false)
 useFocusTrap(open, container)`
+
+const colorModeHelpers = `import {
+  getColorMode,
+  getResolvedColorMode,
+  resetColorMode,
+  COLOR_MODES
+} from 'civic-ui'
+
+getColorMode()          // 'light' | 'dark' | 'auto': the stored choice
+getResolvedColorMode()  // 'light' | 'dark': what the page actually shows
+resetColorMode()        // back to the default, forgets the stored choice
+COLOR_MODES             // ['light', 'dark', 'auto']`
 </script>
 
 <template>
@@ -79,6 +91,14 @@ useFocusTrap(open, container)`
       and your own settings page stay in sync.
     </p>
     <CodeBlock :code="colorMode" />
+    <p>
+      Outside a component, or in a plain script, the same state is reachable without the composable:
+      <code>getColorMode()</code> returns the stored choice, <code>getResolvedColorMode()</code>
+      what the page shows right now (so <code>auto</code> resolves to light or dark),
+      <code>resetColorMode()</code> forgets the choice, and <code>COLOR_MODES</code> lists the three
+      values for a select or a validator.
+    </p>
+    <CodeBlock :code="colorModeHelpers" />
 
     <h2>useId(prefix?)</h2>
     <p>
