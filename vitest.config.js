@@ -1,9 +1,12 @@
 import { fileURLToPath, URL } from 'node:url'
 import { defineConfig } from 'vitest/config'
 import vue from '@vitejs/plugin-vue'
+import { playgroundCatalog } from './scripts/playground-catalog.mjs'
 
 export default defineConfig({
-  plugins: [vue()],
+  // The same virtual catalog the playground renders, so a test can import
+  // playground/src/data/catalog.js.
+  plugins: [vue(), playgroundCatalog()],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),

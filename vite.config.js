@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath, URL } from 'node:url'
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
-import { collectComponents } from './scripts/component-index.mjs'
+import { playgroundCatalog } from './scripts/playground-catalog.mjs'
 
 const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'))
 const buildBase = process.env.CIVIC_UI_BASE || '/'
@@ -27,40 +27,6 @@ function styledEsEntry() {
           ''
         ].join('\n')
       })
-    }
-  }
-}
-
-// The playground's catalog: every exported component with the props, events
-// and slots parsed from its source. Virtual module, so the API reference can
-// never drift from the components it documents.
-function playgroundCatalog() {
-  const id = 'virtual:civic-catalog'
-  return {
-    name: 'civic-ui:playground-catalog',
-    resolveId(source) {
-      if (source === id) return '\0' + id
-    },
-    load(loadedId) {
-      if (loadedId !== '\0' + id) return
-      const { info } = collectComponents()
-      const catalog = info
-        .filter((c) => c.exported)
-        .map((c) => {
-          this.addWatchFile(fileURLToPath(new URL(c.file, import.meta.url)))
-          const kind = c.group === 'sections' ? 'section' : c.group === 'layout' ? 'layout' : 'component'
-          return {
-            name: c.name,
-            kind,
-            group: kind === 'component' ? c.group.replace('components/', '') : kind,
-            summary: c.summary,
-            file: c.file,
-            props: c.propDetails,
-            emits: c.emits,
-            slots: c.slots
-          }
-        })
-      return `export default ${JSON.stringify(catalog)}`
     }
   }
 }
