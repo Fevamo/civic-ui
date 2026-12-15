@@ -15,7 +15,7 @@ Security fixes are released for the latest 1.x version.
 
 **Do not open a public issue for a security vulnerability.**
 
-Report it privately, either through [GitHub private vulnerability reporting](https://github.com/0brick/civic-ui/security/advisories/new) or by email to **felixlohse@proton.me**. Please include:
+Report it privately, either through [GitHub private vulnerability reporting](https://github.com/fevamo/civic-ui/security/advisories/new) or by email to **felixlohse@proton.me**. Please include:
 
 - a description of the vulnerability and its impact,
 - steps to reproduce (a minimal repository or snippet is ideal),
@@ -23,7 +23,7 @@ Report it privately, either through [GitHub private vulnerability reporting](htt
 
 You will get an acknowledgement within **5 business days**. Confirmed issues are fixed within **30 days**, with a disclosure date agreed with you. Credit is given in the release notes unless you prefer to stay anonymous.
 
-Bugs that are not exploitable security issues go to the public tracker: <https://github.com/0brick/civic-ui/issues>.
+Bugs that are not exploitable security issues go to the public tracker: <https://github.com/fevamo/civic-ui/issues>.
 
 ## Scope
 

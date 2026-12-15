@@ -36,7 +36,7 @@ Options
 Configuration: civic-audit.config.json or a "civicAudit" key in package.json, e.g.
   { "ignore": ["src/legacy/**"], "rules": { "new-tab-warning": "off", "heading-order": "error" } }
 Silence one line: <!-- civic-audit-disable-next-line img-alt --> or // civic-audit-disable-next-line
-Docs: https://github.com/0brick/civic-ui/blob/main/docs/audit.md
+Docs: https://github.com/fevamo/civic-ui/blob/main/docs/audit.md
 `
 
 function parseArgs(argv) {

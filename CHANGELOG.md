@@ -37,8 +37,8 @@ All notable changes to this project are documented in this file. The format foll
 
 First public release of Civic UI.
 
-[Unreleased]: https://github.com/0brick/civic-ui/compare/v1.2.0...HEAD
-[1.2.0]: https://github.com/0brick/civic-ui/compare/v1.1.1...v1.2.0
-[1.1.1]: https://github.com/0brick/civic-ui/compare/v1.1.0...v1.1.1
-[1.1.0]: https://github.com/0brick/civic-ui/compare/v1.0.0...v1.1.0
-[1.0.0]: https://github.com/0brick/civic-ui/releases/tag/v1.0.0
+[Unreleased]: https://github.com/fevamo/civic-ui/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/fevamo/civic-ui/compare/v1.1.1...v1.2.0
+[1.1.1]: https://github.com/fevamo/civic-ui/compare/v1.1.0...v1.1.1
+[1.1.0]: https://github.com/fevamo/civic-ui/compare/v1.0.0...v1.1.0
+[1.0.0]: https://github.com/fevamo/civic-ui/releases/tag/v1.0.0

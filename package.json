@@ -7,10 +7,10 @@
   "author": "Felix L <fjl@posteo.de>",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/0brick/civic-ui.git"
+    "url": "git+https://github.com/fevamo/civic-ui.git"
   },
-  "homepage": "https://civic.servergedoens.de",
-  "bugs": "https://github.com/0brick/civic-ui/issues",
+  "homepage": "https://civic.fevamo.de",
+  "bugs": "https://github.com/fevamo/civic-ui/issues",
   "keywords": [
     "vue",
     "vue3",
