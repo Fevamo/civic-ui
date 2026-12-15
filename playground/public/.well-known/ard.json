@@ -1,0 +1,20 @@
+{
+  "specVersion": "1.0",
+  "entries": [
+    {
+      "identifier": "urn:air:civic.fevamo.de:skill:civic-ui",
+      "displayName": "Civic UI agent skill",
+      "type": "application/agent-skills+md",
+      "url": "https://civic.fevamo.de/agent-skill.md",
+      "description": "Instructions for coding agents that build accessible Vue 3 interfaces with the Civic UI component library.",
+      "representativeQueries": [
+        "build an accessible Vue 3 form with Civic UI",
+        "which Civic UI component shows an inline error message",
+        "how do I add a dark mode navbar with Civic UI",
+        "install and theme the Civic UI component library"
+      ],
+      "capabilities": ["CivicUIComponents", "CivicUITheming"],
+      "tags": ["vue", "accessibility", "design-system", "government"]
+    }
+  ]
+}

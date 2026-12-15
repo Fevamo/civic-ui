@@ -10,7 +10,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
-const REPO = 'https://github.com/0brick/civic-ui'
+const REPO = 'https://github.com/fevamo/civic-ui'
 const TOUCHED = ['package.json', 'package-lock.json', 'CHANGELOG.md']
 
 const [command, ...rest] = process.argv.slice(2)

@@ -1,0 +1,26 @@
+# Civic UI
+
+> Civic UI is an accessible Vue 3 component library and page kit for public-sector and institutional websites. It has 55 components, 18 page sections, the AppShell webapp layout and no runtime dependencies besides Vue.
+
+Civic UI targets WCAG 2.2 AA, EN 301 549 and BITV 2.0. It sends no requests to other hosts, and every visible text and screen-reader label is available in English and German. Components are plain JavaScript with `<script setup>` and scoped CSS. Colours and spacing come from `--cui-*` custom properties, and page sections take a colour theme through one `background` prop.
+
+This site is the live catalog. The guides show how to install and theme the library. The component and section pages list the props, events and slots of each building block, with a live example and its full source.
+
+## Guides
+
+- [Getting started](https://civic.fevamo.de/docs/getting-started): Install the package, register the components and build a first page.
+- [Theming](https://civic.fevamo.de/docs/theming): Design tokens, palette generation, section themes, dark mode and fonts.
+- [Accessibility](https://civic.fevamo.de/docs/accessibility): What the library implements against WCAG 2.2 AA, EN 301 549 and BITV 2.0.
+- [Security](https://civic.fevamo.de/docs/security): The untrusted-data sinks, the sanitizers and recommended headers.
+- [Composables](https://civic.fevamo.de/docs/composables): Toast, cookie consent, color mode, focus trap and the rest.
+
+## Catalog
+
+- [Components](https://civic.fevamo.de/components): Every component with a live example, props, events and slots.
+- [Sections](https://civic.fevamo.de/sections): Every composed page section, such as hero, footer, FAQ and teaser grid.
+
+## Optional
+
+- [Agent skill](https://civic.fevamo.de/agent-skill.md): Markdown instructions for coding agents that build interfaces with Civic UI.
+- [Source code](https://github.com/fevamo/civic-ui): Library source, tests, standards and the audit CLI.
+- [npm package](https://www.npmjs.com/package/civic-ui): Published package and version history.

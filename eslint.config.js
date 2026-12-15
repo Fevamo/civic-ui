@@ -16,6 +16,7 @@ export default [
         Event: 'readonly',
         Image: 'readonly',
         URL: 'readonly',
+        URLSearchParams: 'readonly',
         navigator: 'readonly',
         console: 'readonly',
         localStorage: 'readonly',

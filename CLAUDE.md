@@ -38,7 +38,7 @@ npm run release -- tag    # after the merge: tag main, CI publishes to npm
 | `cli/` | `civic-ui audit`: WCAG and security audit for consumer projects |
 | `docs/` | Public documentation. Folder names match `src/components/` |
 | `standards/` | Requirement lists per standard, maintained by hand |
-| `playground/` | Live catalog. Registry in `playground/src/registry/`, examples in `playground/src/examples/` |
+| `playground/` | Live catalog. One example per component in `playground/src/examples/`, pages in `playground/src/pages/`; the API reference is generated from the sources |
 | `test/` | Vitest + jsdom: `components/`, `composables/`, `utils/`, `styles/`, `a11y/axe.spec.js`, `audit/` |
 | `scripts/` | `build.mjs`, `a11y-e2e.mjs`, `component-index.mjs`, `release.mjs` |
 
@@ -80,7 +80,7 @@ sections: built only from components and utils
 2. Texts in `src/locales/en.js` and `de.js`.
 3. Tests in `test/` and an axe fixture in `test/a11y/axe.spec.js` (required for every export).
 4. Doc page and one line in `docs/README.md`.
-5. Playground registry entry and examples.
+5. Playground example in `playground/src/examples/` (the catalog and API pick it up by file name).
 6. `npm run docs:index`, `npm run lint`, `npm test`, `npm run build:lib`, `npm run test:a11y-e2e`.
 
 ## Writing style

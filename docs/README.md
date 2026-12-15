@@ -30,7 +30,7 @@ The [playground](../playground) mirrors this reference as a live, in-browser cat
 - [Alert](components/feedback/alert.md): an inline, dismissible message banner.
 - [Badge](components/feedback/badge.md): a small colored label for status or counts.
 - [StatusDot](components/feedback/status-dot.md): a compact presence indicator.
-- [Toast](components/feedback/toast.md): transient notifications via `useToast()`.
+- [Toast / ToastContainer](components/feedback/toast.md): transient notifications via `useToast()`.
 - [Spinner](components/feedback/spinner.md): a loading indicator.
 - [Placeholder](components/feedback/placeholder.md): a skeleton-loading block.
 - [ProgressBar](components/feedback/progress-bar.md): a horizontal progress indicator.
@@ -59,7 +59,7 @@ The [playground](../playground) mirrors this reference as a live, in-browser cat
 ### Content
 
 - [Card](components/content/card.md): the general-purpose teaser/list-row card, in five layouts.
-- [Accordion](components/content/accordion.md): collapsible question/answer panels.
+- [Accordion / AccordionItem](components/content/accordion.md): collapsible question/answer panels.
 - [Collapse](components/content/collapse.md): a single standalone show/hide toggle.
 - [ListGroup](components/content/list-group.md): a vertical list of linkable or stateful rows.
 - [Carousel](components/content/carousel.md): a scroll-snap based slider.
