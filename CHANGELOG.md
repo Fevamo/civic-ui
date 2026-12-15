@@ -4,6 +4,28 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Added
+
+- A search page in the playground (`/search`) covering every component, section and guide. The term lives in the URL (`?q=`), so a result page can be shared and the back button works. Before this, the only filter searched the catalog page you were already on, so from a guide there was no way to find a component by name.
+- Playground guides for the utility classes and for `civic-ui audit`. Both were documented in `docs/` but had no page on the site.
+- The guides now name every exported helper: `getColorMode()`, `getResolvedColorMode()`, `resetColorMode()`, `COLOR_MODES`, `sectionThemes`, `themeRoles`, `resolveBackground()`, `getContrastRatio()`, `checkContrast()`, `ensureContrast()`, `CONTRAST` and `resetI18n()`. All of them were exported but appeared on no page.
+- `test/playground/docs.spec.js` fails when an export is missing from `docs/README.md`, has no doc page, is not named in the playground, or when a guide has no page component.
+
+### Changed
+
+- The playground is generated from the component sources. One example file per export in `playground/src/examples/` is all a new component needs; the catalog row, live page, source block and props table follow from it, and the props, events and slots come from the same parser that writes `docs/component-index.md`.
+- `robots.txt` and `sitemap.xml` are generated at build time from the catalog and the guide list (86 URLs), so the published site lists every page for crawlers.
+- The playground header offers Search instead of GitHub, which the footer still links: three actions overflowed the bar at 320px.
+
+### Fixed
+
+- `docs/README.md` names `AccordionItem` and `ToastContainer` in their parent entries, so a search for either name finds the page that documents it.
+
+### Removed
+
+- The playground's hand-written registry, its demo photos and video, and the interactive Theme tab. Palette configuration is documented in the Theming guide and through `generatePalette()`, which reports every contrast pairing it produces.
+- The playground's web manifest and PNG icons. A documentation site does not need to be installable, and the icons went with the old design.
+
 ## [1.2.0] - 2026-12-04
 
 ### Changed
