@@ -3,8 +3,8 @@
 // the regression net for what jsdom can't see (layout, color, real requests):
 //
 //   - axe-core (WCAG 2.0/2.1/2.2 A + AA, plus best-practice) on every route,
-//     in the light and the dark color mode, for every example on a component
-//     or section page (not only the first one)
+//     in the light and the dark color mode, including every component and
+//     section page
 //   - reflow (WCAG 1.4.10): no horizontal page scrolling at 320 CSS px
 //   - zero third-party requests: every request of every load stays on the
 //     playground's own origin
@@ -13,8 +13,9 @@
 //     the focused element (2.4.11), Dropdown/Popover closing when focus
 //     leaves them (2.4.3)
 //
-// Routes are crawled from the home page and the four overview pages, so new
-// components and docs topics are picked up without a list to maintain.
+// Routes are crawled from the home page, the two catalog overviews and the
+// guides, so new components and docs topics are picked up without a list to
+// maintain.
 // Exits with 1 on any finding. Prefers-reduced-motion is emulated, so scroll
 // reveals and transitions don't leave content half-faded while axe measures
 // contrast.
@@ -27,7 +28,6 @@
 //   --url <origin>      test an already running playground (skips build + preview)
 //   --routes /a,/b      only these routes (no crawling)
 //   --concurrency <n>   tabs per color mode (default 3)
-//   --first-example     only each page's first example (faster)
 //   --no-interactions   skip the pointer/keyboard checks
 //   --json <file>       also write the full findings as JSON
 import { spawn, spawnSync } from 'node:child_process'
@@ -43,11 +43,8 @@ const require = createRequire(import.meta.url)
 const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']
 const DESKTOP = { width: 1280, height: 800 }
 const REFLOW = { width: 320, height: 640 }
-const START_ROUTES = ['/', '/components', '/sections', '/docs', '/theme']
-// A component/section page's preview after an example switch: DetailPage
-// empties the stage, then mounts the newly imported demo.
-const EXAMPLE_READY = `(() => { const s = document.querySelector('.docs-detail-preview__stage'); return !s || s.children.length > 0 })()`
-const ROUTE_PATTERN = /^\/(?:(?:components|sections|docs|theme)(?:\/[\w-]+)?|embed\/(?:components|sections)\/[\w-]+\/\d+)?$/
+const START_ROUTES = ['/', '/components', '/sections', '/docs', '/docs/getting-started']
+const ROUTE_PATTERN = /^\/(?:(?:components|sections|docs|demo)(?:\/[\w-]+)?)?$/
 
 const args = parseArgs(process.argv.slice(2))
 const cleanup = []
@@ -113,31 +110,23 @@ async function checkRoute(page, origin, route, mode, axeSource) {
 
   const state = await page.eval(`(${pageState})()`)
   if (state.notFound) add('broken-route', { message: state.notFound })
-  const examples = args.firstExample ? Math.min(1, state.examples) : Math.max(1, state.examples)
 
-  for (let i = 0; i < examples; i++) {
-    const example = state.examples > 1 ? state.exampleTitles[i] : undefined
-    if (i > 0) {
-      const more = await page.during(() => page.eval(`document.querySelectorAll('.docs-detail-examples__tabs button')[${i}].click()`), EXAMPLE_READY)
-      for (const r of thirdParty(more, origin)) add('third-party', { url: r }, example)
-    }
-    for (const link of await page.eval(`(${collectLinks})()`)) links.add(link)
+  for (const link of await page.eval(`(${collectLinks})()`)) links.add(link)
 
-    for (const v of await page.axe(axeSource, AXE_TAGS)) add('axe', v, example)
+  for (const v of await page.axe(axeSource, AXE_TAGS)) add('axe', v)
 
-    if (mode === 'light') {
-      await page.viewport(REFLOW)
-      const overflow = await page.eval(`(${measureOverflow})()`)
-      if (overflow) add('reflow', overflow, example)
-      await page.viewport(DESKTOP)
-    }
+  if (mode === 'light') {
+    await page.viewport(REFLOW)
+    const overflow = await page.eval(`(${measureOverflow})()`)
+    if (overflow) add('reflow', overflow)
+    await page.viewport(DESKTOP)
   }
 
   const routeLinks = [...links].filter((href) => {
     const u = new URL(href)
     return u.origin === origin && ROUTE_PATTERN.test(u.pathname.replace(/\/$/, '') || '/')
   })
-  return { findings, links: routeLinks.map((h) => new URL(h).pathname.replace(/(.)\/$/, '$1')), loads: examples }
+  return { findings, links: routeLinks.map((h) => new URL(h).pathname.replace(/(.)\/$/, '$1')), loads: 1 }
 }
 
 function thirdParty(requests, origin) {
@@ -148,11 +137,8 @@ function thirdParty(requests, origin) {
 
 function pageState() {
   const h1 = document.querySelector('main h1')
-  const buttons = [...document.querySelectorAll('.docs-detail-examples__tabs button')]
   return {
-    notFound: h1 && /^not found$/i.test(h1.textContent.trim()) ? document.querySelector('main p')?.textContent.trim() : null,
-    examples: buttons.length,
-    exampleTitles: buttons.map((b) => b.textContent.trim())
+    notFound: h1 && /^not found$/i.test(h1.textContent.trim()) ? document.querySelector('main p')?.textContent.trim() : null
   }
 }
 
@@ -218,23 +204,19 @@ async function runInteractions(cdp, origin) {
   return findings
 }
 
-// Loads a component page at `viewport` and switches to the example `title`.
+// Loads a component page at `viewport`. Each catalog page has one demo, so
+// `title` is only used as a label in findings.
 async function openExample(page, origin, route, title, viewport = DESKTOP) {
   await page.viewport(viewport)
   await page.load(`${origin}${route}`)
-  if (!title) return
-  const pick = `[...document.querySelectorAll('.docs-detail-examples__tabs button')].find((x) => x.textContent.trim() === ${JSON.stringify(title)})`
-  const state = await page.eval(`(() => { const b = ${pick}; return b ? b.getAttribute('aria-pressed') : 'missing' })()`)
-  if (state === 'missing') throw new Error(`${route}: no example "${title}"`)
-  if (state !== 'true') await page.during(() => page.eval(`${pick}.click()`), EXAMPLE_READY)
 }
 
 const PREVIEW = '.docs-detail-preview'
 
 async function checkTooltip(page, origin) {
   const fails = []
-  for (const title of ['Basic usage', 'Placements']) {
-    await openExample(page, origin, '/components/tooltip', title)
+  for (const title of ['Tooltip demo']) {
+    await openExample(page, origin, '/components/Tooltip', title)
     const count = await page.eval(`document.querySelectorAll('${PREVIEW} .cui-tooltip-wrap').length`)
     if (!count) fails.push(`"${title}": no tooltip found`)
     for (let k = 0; k < count; k++) {
@@ -277,7 +259,7 @@ async function checkTooltip(page, origin) {
 }
 
 async function checkTooltipReflow(page, origin) {
-  await openExample(page, origin, '/components/tooltip', 'Basic usage', REFLOW)
+  await openExample(page, origin, '/components/Tooltip', 'Tooltip demo', REFLOW)
   const r = await page.eval(`(() => {
     const wrap = document.querySelector('${PREVIEW} .cui-tooltip-wrap')
     wrap.querySelector('.cui-tooltip').firstChild.textContent = 'An eighty character hint that has to wrap on a narrow phone screen, not overflow it.'
@@ -292,10 +274,10 @@ async function checkTooltipReflow(page, origin) {
 
 async function checkCookieConsent(page, origin) {
   const fails = []
-  for (const [title, modal] of [['Basic usage', true], ['Non-modal', false]]) {
+  for (const [title, modal] of [['Cookie banner', true]]) {
     for (const viewport of [{ width: 1280, height: 600 }, { width: 320, height: 256 }]) {
       const where = `"${title}" at ${viewport.width}×${viewport.height}`
-      await openExample(page, origin, '/components/cookie-consent', title, viewport)
+      await openExample(page, origin, '/components/CookieConsent', title, viewport)
       await page.eval(`[...document.querySelectorAll('${PREVIEW} button')].find((b) => /show cookie banner/i.test(b.textContent)).click()`)
       await page.settle()
       const seen = new Set()
@@ -356,8 +338,8 @@ function focusVisibility() {
 async function checkMenusCloseOnFocusOut(page, origin) {
   const fails = []
   const cases = [
-    ['/components/dropdown', 'Basic usage (custom trigger)', '.cui-dropdown', `(() => { const m = document.querySelector('${PREVIEW} .cui-dropdown__menu'); return !!m && getComputedStyle(m).display !== 'none' })()`],
-    ['/components/popover', 'Basic usage', '.cui-popover-wrap', `!!document.querySelector('${PREVIEW} .cui-popover')`]
+    ['/components/Dropdown', 'Dropdown demo', '.cui-dropdown', `(() => { const m = document.querySelector('${PREVIEW} .cui-dropdown__menu'); return !!m && getComputedStyle(m).display !== 'none' })()`],
+    ['/components/Popover', 'Popover demo', '.cui-popover-wrap', `!!document.querySelector('${PREVIEW} .cui-popover')`]
   ]
   for (const [route, title, rootSel, isOpen] of cases) {
     await openExample(page, origin, route, title)
@@ -708,13 +690,12 @@ class Page {
 // ---------------------------------------------------------------------------
 
 function parseArgs(argv) {
-  const out = { concurrency: 3, firstExample: false, interactions: true, url: null, routes: null, json: null }
+  const out = { concurrency: 3, interactions: true, url: null, routes: null, json: null }
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]
     if (a === '--url') out.url = argv[++i]
     else if (a === '--routes') out.routes = argv[++i].split(',').map((r) => r.trim()).filter(Boolean)
     else if (a === '--concurrency') out.concurrency = Math.max(1, Number(argv[++i]) || 1)
-    else if (a === '--first-example') out.firstExample = true
     else if (a === '--no-interactions') out.interactions = false
     else if (a === '--json') out.json = argv[++i]
     else fail(`Unknown option ${a}`)

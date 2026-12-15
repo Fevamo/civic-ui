@@ -1,6 +1,6 @@
 # Civic UI playground
 
-The interactive catalog behind [`docs/`](../docs/README.md): a Vue app that browses every component and section live, with a props/events/slots table and copy-pasteable examples for each. Nothing here ships in the published `civic-ui` package; it exists only to develop and document the library.
+The live catalog at [civic.fevamo.de](https://civic.fevamo.de), and the documentation that ships with it.
 
 ```bash
 npm run dev
@@ -8,28 +8,19 @@ npm run dev
 
 opens it at `http://localhost:5173`.
 
-The public deployment at `civic.servergedoens.de` runs on GitHub Pages and is published by the `Pages` workflow (`.github/workflows/pages.yml`).
+## How it is put together
 
-The workflow uses two jobs:
-- `build`: installs dependencies, configures Pages, builds the playground and uploads `playground-dist` as the Pages artifact.
-- `deploy`: deploys that uploaded artifact to GitHub Pages.
+- `src/examples/`: one self-contained `<script setup>` component per exported component and section, named exactly after it. Each is rendered live on its page and shown as the copy-pasteable source (`?raw`), so the two cannot drift.
+- `src/data/catalog.js`: picks up those examples and the API data from the virtual `civic-catalog` module in `vite.config.js`. That module runs the same parser as `scripts/component-index.mjs`, so props, events and slots are generated from the `.vue` source.
+- `src/pages/`: home, catalog overview, component/section detail, guides and the full-page demo route.
+- `src/docs/`: the five guides as Vue components. Their code samples are plain strings rendered by `CodeBlock`.
+- `src/router.js`: a small path router for `/`, `/components`, `/sections`, `/docs`, their detail pages and `/demo/:name`. GitHub Pages deep links are restored by `public/404.html` and the script in `index.html`.
+- `public/`: static files served from the site root. `llms.txt` summarises the docs for LLMs, `agent-skill.md` is the Markdown skill for coding agents, and `.well-known/ard.json` is the ARD manifest that points to it (both checked by the Lighthouse agentic browsing audits).
 
-`npm run build` builds the library into `dist/` and the playground into `playground-dist/`.
+## Adding a component to the catalog
 
-## Structure
+1. Export it from `src/index.js`.
+2. Add `src/examples/<ComponentName>.vue` with a realistic, self-contained example.
+3. That is it: the catalog row, live page, source block and API table appear automatically.
 
-- `src/registry/components.js`, `src/registry/sections.js`: one entry per component/section: its category, prop/event/slot tables, and an ordered `examples` array (simplest first).
-- `src/examples/components/*.vue`, `src/examples/sections/*.vue`: the example files themselves. Each is a small, self-contained `<script setup>` component. A registry entry's `demo` loader renders the file live; its `source` loader (a `?raw` import of the same file) is what's shown as the copy-pasteable code block, so the two can never drift apart.
-- `src/pages/HomePage.vue`: the **Home** tab: a landing page built entirely from civic-ui's own sections, so it doubles as a live example.
-- `src/pages/ComponentsOverviewPage.vue`, `src/pages/SectionsOverviewPage.vue`: the category-grouped catalog pages.
-- `src/pages/DetailPage.vue`: the per-component/section page: API reference tables (via `src/components/ApiTable.vue`) plus the example switcher.
-- `src/pages/ThemePage.vue`: the **Theme** tab: a live configurator for `civic-ui`'s color-palette engine (`src/utils/palette.js`) against the real components, with a WCAG contrast report. Applies globally via `applyPalette()` and resets on unmount, so it never leaks into other doc pages.
-- `src/router.js`: a minimal path-based router (`/`, `/components/:slug`, `/sections/:slug`), with a `public/404.html` fallback so static hosting can serve deep links. No `vue-router` dependency.
-
-## Adding or editing an example
-
-1. Add or edit a `.vue` file under `src/examples/components/` or `src/examples/sections/`. Keep it self-contained: import only from `'civic-ui'` (plus `vue` for local `ref` state), and reuse the existing photos in `src/assets/photos/` rather than adding new ones.
-2. Reference it from the matching entry's `examples` array in `src/registry/components.js` / `src/registry/sections.js`, with a short `title` (and an optional one-sentence `description`).
-3. Order `examples` from simplest to most configured: the first example should need the fewest props to make sense; later ones layer on configuration or show a distinct layout/variant.
-
-If you're documenting a genuinely new component (not just adding an example), also add its prop/event/slot data to that registry entry and write the matching page under [`docs/`](../docs/README.md): the two are meant to describe the same API in two forms, live and static.
+`test/playground/examples.spec.js` checks that every export has an example and that every example mounts.
