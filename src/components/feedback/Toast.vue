@@ -1,4 +1,6 @@
 <script setup>
+// One toast message: title, body and a close button. `ToastContainer` renders
+// one per queued message; render it directly only to build your own queue.
 // a11y (WCAG 2.4.3): if the close button had focus when the toast is dismissed,
 // focus moves to `focusTarget` (element or selector); without one, listen to
 // `dismiss` and place focus yourself.
