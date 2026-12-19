@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest'
+import { nextTick } from 'vue'
 import { mount } from '@vue/test-utils'
 import SiteFooter from '../../src/sections/SiteFooter.vue'
+import { applyPalette, generatePalette, resetPalette } from '../../src/utils/palette.js'
 
 describe('SiteFooter', () => {
   it('marks the default navy footer as a dark band, so brand-slot links get on-dark colors', () => {
@@ -13,6 +15,22 @@ describe('SiteFooter', () => {
     const wrapper = mount(SiteFooter, { props: { background: 'light' } })
     expect(wrapper.attributes('data-cui-theme')).toBeUndefined()
     expect(wrapper.attributes('style')).toContain('--cui-footer-theme-heading: #001d35')
+  })
+
+  it('follows applyPalette() and resetPalette() on an already mounted footer', async () => {
+    const wrapper = mount(SiteFooter)
+    try {
+      expect(wrapper.attributes('style')).toContain('--cui-footer-theme-bg: #001d35')
+      applyPalette(generatePalette({ primary: '#123456' }))
+      await nextTick()
+      expect(wrapper.attributes('style')).toContain('--cui-footer-theme-bg: #123456')
+      resetPalette()
+      await nextTick()
+      expect(wrapper.attributes('style')).toContain('--cui-footer-theme-bg: #001d35')
+    } finally {
+      resetPalette()
+      wrapper.unmount()
+    }
   })
 
   it('renders address, email and phone as a contact block with safe links', () => {

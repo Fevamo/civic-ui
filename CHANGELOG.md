@@ -19,6 +19,7 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Fixed
 
+- Section components (`SiteFooter`, `HeroSection`, `CtaBanner`, `StatsSection`, `Card` and the other theme-aware components) now update when `applyPalette()` or `resetPalette()` runs after they mounted. Their theme colors stayed on the shipped palette because the shared theme map changed without notifying Vue.
 - `TopicSlider` puts a legibility scrim over every slide and enables `adaptiveText` by default, so white copy no longer sits directly on a bright photo with only a text shadow. Light slides use a white scrim with dark text, including the link, and the scrim follows the active palette (WCAG 1.4.3).
 - Focus no longer falls to `<body>` when a focused control is removed: `AlertBanner` and standalone `Toast` take a `focusTarget`, `ToastContainer` moves focus to the next toast or its `focusTarget` (the main content by default), and `NotificationCenter` returns focus to its bell when "Mark all read" disappears (WCAG 2.4.3).
 - `HeroSection` no longer starts its background video before checking `prefers-reduced-motion`: the video has no `autoplay` attribute, playback starts from script only without the preference, and the pause/play control matches the real state.
