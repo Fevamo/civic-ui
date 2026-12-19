@@ -71,13 +71,14 @@ const props = defineProps({
 const resolved = computed(() => resolveBackground(props.background))
 
 // a11y (WCAG 2.2.2): no autoplay for prefers-reduced-motion; the poster
-// stays. Read in onMounted, so SSR output and hydration match.
+// stays. Read in onMounted, so SSR output and hydration match. The video has
+// no autoplay attribute at all, so playback starts only from play() below.
 const prefersReducedMotion = ref(false)
 
 // a11y (WCAG 2.2.2 Pause, Stop, Hide): a visible control to stop the looping
 // background video, on top of the reduced-motion mitigation above.
 const videoEl = ref(null)
-const videoPlaying = ref(true)
+const videoPlaying = ref(false)
 
 // fullHeight: the hero's distance from the top of the document, i.e. the
 // combined height of everything rendered above it (header, banners). Fed
@@ -119,9 +120,20 @@ function stopMeasuring() {
   autoOffset.value = null
 }
 
+function playVideo(el) {
+  const started = el.play?.()
+  videoPlaying.value = true
+  if (started?.catch) started.catch(() => (videoPlaying.value = false))
+}
+function pauseVideo(el) {
+  el?.pause?.()
+  videoPlaying.value = false
+}
+
 onMounted(() => {
   prefersReducedMotion.value = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
-  if (prefersReducedMotion.value) videoPlaying.value = false
+  if (prefersReducedMotion.value) pauseVideo(videoEl.value)
+  else if (videoEl.value) playVideo(videoEl.value)
   if (props.fullHeight) startMeasuring()
 })
 watch(
@@ -132,13 +144,8 @@ onBeforeUnmount(stopMeasuring)
 function toggleVideo() {
   const el = videoEl.value
   if (!el) return
-  if (videoPlaying.value) {
-    el.pause()
-    videoPlaying.value = false
-  } else {
-    el.play()
-    videoPlaying.value = true
-  }
+  if (videoPlaying.value) pauseVideo(el)
+  else playVideo(el)
 }
 
 const heroImage = computed(() => props.image || (resolved.value?.type === 'image' ? resolved.value.image : ''))
@@ -214,7 +221,6 @@ const isDark = computed(() => isDarkBackground(baseThemeVars.value['--cui-hero-b
           class="cui-hero__media-video"
           :src="sanitizeMediaUrl(video)"
           :poster="sanitizeMediaUrl(videoPoster || heroImage) || undefined"
-          :autoplay="!prefersReducedMotion"
           loop
           muted
           playsinline

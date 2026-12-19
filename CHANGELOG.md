@@ -19,6 +19,7 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Fixed
 
+- `HeroSection` no longer starts its background video before checking `prefers-reduced-motion`: the video has no `autoplay` attribute, playback starts from script only without the preference, and the pause/play control matches the real state.
 - `docs/README.md` names `AccordionItem` and `ToastContainer` in their parent entries, so a search for either name finds the page that documents it.
 
 ### Removed
