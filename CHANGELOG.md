@@ -4,6 +4,13 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [1.3.1] - 2026-12-19
+
+### Fixed
+
+- npm publishing with provenance works again: `repository.url` in `package.json` uses the repository owner in its real case (`Fevamo/civic-ui`), which npm compares against the workflow run. The 1.3.0 tag was never published because this check failed.
+- The build and test tooling uses patched versions of `cross-spawn`, `glob`, `minimatch` and `semver`: `eslint` and `vue-tsc` are updated and `overrides` cover the transitive copies, so the open Dependabot alerts are resolved. None of these packages ship in the published package.
+
 ## [1.3.0] - 2026-12-19
 
 ### Added
@@ -65,7 +72,8 @@ All notable changes to this project are documented in this file. The format foll
 
 First public release of Civic UI.
 
-[Unreleased]: https://github.com/fevamo/civic-ui/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/fevamo/civic-ui/compare/v1.3.1...HEAD
+[1.3.1]: https://github.com/fevamo/civic-ui/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/fevamo/civic-ui/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/fevamo/civic-ui/compare/v1.1.1...v1.2.0
 [1.1.1]: https://github.com/fevamo/civic-ui/compare/v1.1.0...v1.1.1
