@@ -64,6 +64,7 @@ import { AlertBanner } from 'civic-ui'
 | `dismissLabel` | `string` | `'Dismiss notice'` | Accessible label for the close button. |
 | `fixed` | `boolean` | `false` | Sticky above a sticky header. |
 | `align` | `'left' \| 'center' \| 'right'` | `'left'` | Text alignment of the banner message. |
+| `focusTarget` | `string \| HTMLElement` | `null` | Where focus goes when the close button had focus and the banner is dismissed: an element or a CSS selector. A non-focusable target gets `tabindex="-1"`. |
 
 ## Events
 
@@ -81,3 +82,5 @@ import { AlertBanner } from 'civic-ui'
 ## Accessibility notes
 
 `warning` and `danger` render with `role="alert"` (assertive: interrupts screen reader output immediately); `info`, `success`, and `neutral` use the less intrusive `role="status"` (polite: announced at the next pause). This follows WCAG 4.1.3 (Status Messages): reserve the interrupting roles for content that genuinely needs immediate attention.
+
+A dismissed banner takes its close button with it. If that button had focus, keyboard focus would fall back to `<body>` (WCAG 2.4.3). Pass `focusTarget`, e.g. the heading or navigation below the banner, so focus moves there instead.

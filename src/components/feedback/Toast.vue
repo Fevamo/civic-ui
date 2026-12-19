@@ -1,7 +1,11 @@
 <script setup>
-import { computed } from 'vue'
+// a11y (WCAG 2.4.3): if the close button had focus when the toast is dismissed,
+// focus moves to `focusTarget` (element or selector); without one, listen to
+// `dismiss` and place focus yourself.
+import { computed, nextTick, ref } from 'vue'
 import CloseButton from '../button/CloseButton.vue'
 import { t } from '../../utils/i18n'
+import { focusElement } from '../../utils/focus'
 
 const props = defineProps({
   variant: { type: String, default: 'info' },
@@ -9,9 +13,16 @@ const props = defineProps({
   // Whether the toast is its own live region. ToastContainer turns this off
   // and renders toasts into live regions that already exist (see there); a
   // standalone Toast keeps role="alert"/"status" so it is still announced.
-  live: { type: Boolean, default: true }
+  live: { type: Boolean, default: true },
+  focusTarget: { type: [String, Object], default: null }
 })
-defineEmits(['dismiss'])
+const emit = defineEmits(['dismiss'])
+const root = ref(null)
+function close() {
+  const hadFocus = !!root.value?.contains(document.activeElement)
+  emit('dismiss')
+  if (hadFocus && props.focusTarget) nextTick(() => focusElement(props.focusTarget))
+}
 
 // a11y (WCAG 4.1.3): danger/warning toasts interrupt (assertive role="alert");
 // others announce politely once the screen reader is free (role="status").
@@ -23,6 +34,7 @@ const prefix = computed(() => (['info', 'success', 'warning', 'danger'].includes
 
 <template>
   <div
+    ref="root"
     class="cui-toast"
     :class="`cui-toast--${variant}`"
     :role="live ? (isUrgent ? 'alert' : 'status') : undefined"
@@ -32,7 +44,7 @@ const prefix = computed(() => (['info', 'success', 'warning', 'danger'].includes
       <p v-if="title" class="cui-toast__title"><span v-if="prefix" class="cui-visually-hidden">{{ `${prefix} ` }}</span>{{ title }}</p>
       <div class="cui-toast__text"><span v-if="prefix && !title" class="cui-visually-hidden">{{ `${prefix} ` }}</span><slot /></div>
     </div>
-    <CloseButton :label="t('toast.dismiss')" @click="$emit('dismiss')" />
+    <CloseButton :label="t('toast.dismiss')" @click="close" />
   </div>
 </template>
 

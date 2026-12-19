@@ -8,19 +8,38 @@
 // renders two (empty, until something arrives) regions, assertive for
 // warning/danger and polite for the rest, and the toasts are rendered into
 // them with their own live role turned off.
-import { computed } from 'vue'
+import { computed, nextTick, ref } from 'vue'
 import Toast from './Toast.vue'
 import { useToast } from '../../composables/useToast'
+import { focusElement } from '../../utils/focus'
 
-defineProps({
+const props = defineProps({
   position: {
     type: String,
     default: 'top-right',
     validator: (v) => ['top-right', 'top-left', 'bottom-right', 'bottom-left'].includes(v)
-  }
+  },
+  // a11y (WCAG 2.4.3): when a focused toast closes, focus moves to the next
+  // toast's close button, or to this target (element or selector) when none
+  // is left.
+  focusTarget: { type: [String, Object], default: '#main-content, main' }
 })
 
 const { toasts, dismiss, pause, resume } = useToast()
+const container = ref(null)
+
+function dismissToast(id) {
+  const active = document.activeElement
+  const focusedToast = active?.closest?.('.cui-toast')
+  const hadFocus = !!focusedToast && !!container.value?.contains(focusedToast)
+  dismiss(id)
+  if (!hadFocus) return
+  nextTick(() => {
+    const next = container.value?.querySelector('.cui-toast:not(.cui-toast-list-leave-active) .cui-close')
+    if (next) next.focus()
+    else focusElement(props.focusTarget)
+  })
+}
 
 const isUrgent = (toast) => toast.variant === 'warning' || toast.variant === 'danger'
 const regions = computed(() => [
@@ -31,7 +50,7 @@ const regions = computed(() => [
 
 <template>
   <teleport to="body">
-    <div class="cui-toast-container" :class="`cui-toast-container--${position}`">
+    <div ref="container" class="cui-toast-container" :class="`cui-toast-container--${position}`">
       <div v-for="region in regions" :key="region.key" class="cui-toast-region" :aria-live="region.key">
         <transition-group name="cui-toast-list" tag="div" class="cui-toast-list">
           <Toast
@@ -40,7 +59,7 @@ const regions = computed(() => [
             :variant="t.variant"
             :title="t.title"
             :live="false"
-            @dismiss="dismiss(t.id)"
+            @dismiss="dismissToast(t.id)"
             @mouseenter="pause(t.id)"
             @mouseleave="resume(t.id)"
             @focusin="pause(t.id)"

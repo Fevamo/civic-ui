@@ -47,4 +47,29 @@ describe('ToastContainer live regions', () => {
     expect(mount(Toast, { props: { variant: 'danger' } }).attributes('role')).toBe('alert')
     expect(mount(Toast, { props: { variant: 'success' } }).attributes('role')).toBe('status')
   })
+
+  it('closing a focused toast moves focus to the next toast, then focusTarget', async () => {
+    document.body.innerHTML = '<h2 id="next">Next</h2>'
+    const wrapper = mount(ToastContainer, {
+      props: { focusTarget: '#next' },
+      attachTo: document.body,
+      global: { stubs: { transition: false } }
+    })
+    toast.success('First', { duration: 0 })
+    toast.success('Second', { duration: 0 })
+    await nextTick()
+    const closeButtons = () => document.querySelectorAll('.cui-toast .cui-close')
+    expect(closeButtons()).toHaveLength(2)
+
+    closeButtons()[0].focus()
+    closeButtons()[0].click()
+    await nextTick()
+    expect(closeButtons()).toHaveLength(1)
+    expect(document.activeElement).toBe(closeButtons()[0])
+
+    closeButtons()[0].click()
+    await nextTick()
+    expect(document.activeElement).toBe(document.getElementById('next'))
+    wrapper.unmount()
+  })
 })

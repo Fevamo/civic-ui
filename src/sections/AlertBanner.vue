@@ -3,9 +3,12 @@
 // inline Alert component, which is a content-area element, not a page-level
 // banner. `variant="neutral"` plus `fixed` and a custom `#icon` (e.g. a flag
 // glyph) gives a quiet official identity strip instead of a notice.
-import { computed, ref } from 'vue'
+// a11y (WCAG 2.4.3): a dismissed banner takes its close button with it. If
+// that button had focus, focus moves to `focusTarget` (element or selector).
+import { computed, nextTick, ref } from 'vue'
 import AppButton from '../components/button/AppButton.vue'
 import CloseButton from '../components/button/CloseButton.vue'
+import { focusElement } from '../utils/focus'
 import { t } from '../utils/i18n'
 
 const props = defineProps({
@@ -15,7 +18,8 @@ const props = defineProps({
   dismissible: { type: Boolean, default: true },
   dismissLabel: { type: String },
   fixed: { type: Boolean, default: false }, // sticky above a sticky header
-  align: { type: String, default: 'left', validator: (v) => ['left', 'center', 'right'].includes(v) }
+  align: { type: String, default: 'left', validator: (v) => ['left', 'center', 'right'].includes(v) },
+  focusTarget: { type: [String, Object], default: null }
 })
 const emit = defineEmits(['dismiss'])
 // UI texts: the instance's own prop, else the i18n catalog (utils/i18n.js).
@@ -35,15 +39,18 @@ const closeIsDark = computed(() => ['info', 'success', 'danger'].includes(props.
 const isUrgent = computed(() => props.variant === 'warning' || props.variant === 'danger')
 
 const visible = ref(true)
+const root = ref(null)
 function dismiss() {
+  const hadFocus = !!root.value?.contains(document.activeElement)
   visible.value = false
   emit('dismiss')
+  if (hadFocus && props.focusTarget) nextTick(() => focusElement(props.focusTarget))
 }
 </script>
 
 <template>
   <transition name="cui-alert-banner-collapse">
-    <div v-if="visible" class="cui-alert-banner" :class="[`cui-alert-banner--${variant}`, { 'cui-alert-banner--fixed': fixed }]" :role="isUrgent ? 'alert' : 'status'">
+    <div v-if="visible" ref="root" class="cui-alert-banner" :class="[`cui-alert-banner--${variant}`, { 'cui-alert-banner--fixed': fixed }]" :role="isUrgent ? 'alert' : 'status'">
       <div class="cui-container cui-alert-banner__inner">
         <slot name="icon">
           <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M10 2l9 16H1L10 2zM10 8v4M10 15h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
