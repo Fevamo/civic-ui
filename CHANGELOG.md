@@ -4,6 +4,8 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-19
+
 ### Added
 
 - A search page in the playground (`/search`) covering every component, section and guide. The term lives in the URL (`?q=`), so a result page can be shared and the back button works. Before this, the only filter searched the catalog page you were already on, so from a guide there was no way to find a component by name.
@@ -63,7 +65,8 @@ All notable changes to this project are documented in this file. The format foll
 
 First public release of Civic UI.
 
-[Unreleased]: https://github.com/fevamo/civic-ui/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/fevamo/civic-ui/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/fevamo/civic-ui/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/fevamo/civic-ui/compare/v1.1.1...v1.2.0
 [1.1.1]: https://github.com/fevamo/civic-ui/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/fevamo/civic-ui/compare/v1.0.0...v1.1.0
