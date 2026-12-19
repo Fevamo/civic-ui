@@ -2,7 +2,7 @@
 // Bell-icon dropdown for a webapp header: unread count badge, a scrollable
 // list of notifications, and a "mark all read" affordance. Feed it plain
 // data; it emits back which item (or "all") was acknowledged.
-import { computed } from 'vue'
+import { computed, nextTick, ref } from 'vue'
 import Dropdown from './Dropdown.vue'
 import EmptyState from '../content/EmptyState.vue'
 import { t } from '../../utils/i18n'
@@ -16,6 +16,20 @@ const emit = defineEmits(['mark-read', 'mark-all-read'])
 const unreadCount = computed(() => props.items.filter((n) => !n.read).length)
 // Shared description for the unread rows' buttons: what pressing one does.
 const markReadHintId = useId('cui-notif-hint')
+const triggerEl = ref(null)
+const markAllEl = ref(null)
+
+// a11y (WCAG 2.4.3): "Mark all read" disappears once the last unread item is
+// marked. If it had focus, return focus to the bell instead of <body>.
+function markAllRead() {
+  const button = markAllEl.value
+  const hadFocus = !!button && document.activeElement === button
+  emit('mark-all-read')
+  if (!hadFocus) return
+  nextTick(() => {
+    if (button && !button.isConnected) triggerEl.value?.focus()
+  })
+}
 </script>
 
 <template>
@@ -25,6 +39,7 @@ const markReadHintId = useId('cui-notif-hint')
            accessible name, so the visible "9+" badge below would otherwise be
            invisible to screen readers: fold the count into the label itself. -->
       <button
+        ref="triggerEl"
         type="button"
         class="cui-notif-center__trigger"
         :aria-expanded="String(open)"
@@ -41,7 +56,7 @@ const markReadHintId = useId('cui-notif-hint')
     <div class="cui-notif-center__panel" @click.stop>
       <div class="cui-notif-center__header">
         <p>{{ t('notifications.title') }}</p>
-        <button v-if="unreadCount" type="button" class="cui-notif-center__mark-all" @click="emit('mark-all-read')">{{ t('notifications.markAllRead') }}</button>
+        <button v-if="unreadCount" ref="markAllEl" type="button" class="cui-notif-center__mark-all" @click="markAllRead">{{ t('notifications.markAllRead') }}</button>
       </div>
       <span :id="markReadHintId" hidden>{{ t('notifications.markRead') }}</span>
       <ul v-if="items.length" class="cui-notif-center__list">

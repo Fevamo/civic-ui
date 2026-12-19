@@ -1,7 +1,7 @@
 <script setup>
 // Full-bleed, image-per-slide topic carousel: a navy field, one full-height
-// photo per slide, a large headline with a text shadow (not a scrim) and a
-// "Learn more" link. Built on Carousel.
+// photo per slide, a legibility scrim, a large headline and a "Learn more"
+// link. Built on Carousel.
 import { reactive, onMounted, watch, computed } from 'vue'
 import Carousel from '../components/content/Carousel.vue'
 import { sanitizeCssUrl } from '../utils/security'
@@ -14,11 +14,10 @@ import { useId } from '../composables/useId'
 const props = defineProps({
   items: { type: Array, required: true }, // [{ title, text, image, href, newTab?, linkLabel? }]
   moreLabel: { type: String },
-  // Opt-in only: default styling assumes a dark/navy-ish photo (white text +
-  // shadow). Set this when slide images can't be guaranteed dark: each
-  // slide's image is sampled and its text switches to a dark-on-light
-  // treatment when the photo reads as visually light.
-  adaptiveText: { type: Boolean, default: false },
+  // Samples each slide's image and switches that slide to a light scrim with
+  // dark text when the photo reads as visually light. On by default so any
+  // photo gets a readable treatment.
+  adaptiveText: { type: Boolean, default: true },
   align: { type: String, default: 'left', validator: (v) => ['left', 'center', 'right'].includes(v) },
   // a11y (WCAG 1.3.1/2.4.6): the slide titles are headings, so they need a
   // parent in the page outline. `title` renders a visually hidden h2 that
@@ -101,6 +100,21 @@ watch(() => [props.adaptiveText, props.items], sampleTones)
   filter: var(--cui-media-filter);
 }
 
+/* Legibility scrim over the photo: even a white image leaves enough contrast
+   for white copy at the lightest stop (WCAG 1.4.3). */
+.cui-topic-slider__media::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 29, 53, 0.62) 0%, rgba(0, 29, 53, 0.7) 50%, rgba(0, 29, 53, 0.86) 100%);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--cui-color-navy) 62%, transparent) 0%,
+    color-mix(in srgb, var(--cui-color-navy) 70%, transparent) 50%,
+    color-mix(in srgb, var(--cui-color-navy) 86%, transparent) 100%
+  );
+}
+
 .cui-topic-slider__content {
   position: relative;
   z-index: 1;
@@ -151,7 +165,7 @@ watch(() => [props.adaptiveText, props.items], sampleTones)
 
 .cui-topic-slider__more {
   display: inline-block;
-  color: var(--cui-color-yellow);
+  color: var(--cui-accent-on-primary);
   font-weight: 700;
   text-decoration: none;
 }
@@ -160,10 +174,23 @@ watch(() => [props.adaptiveText, props.items], sampleTones)
 }
 
 /* adaptiveText: this slide's image sampled as visually light, so flip to a
-   dark-on-light treatment instead of the default white-on-dark. */
+   light scrim with dark-on-light text instead of the default white-on-dark. */
 .cui-topic-slider__slide--light-bg .cui-topic-slider__content {
-  color: var(--cui-text);
+  color: var(--cui-color-navy);
   text-shadow: 0 0 6px rgba(255, 255, 255, 0.65);
+}
+.cui-topic-slider__slide--light-bg .cui-topic-slider__media::after {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.7) 50%, rgba(255, 255, 255, 0.86) 100%);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--cui-color-white) 62%, transparent) 0%,
+    color-mix(in srgb, var(--cui-color-white) 70%, transparent) 50%,
+    color-mix(in srgb, var(--cui-color-white) 86%, transparent) 100%
+  );
+}
+.cui-topic-slider__slide--light-bg .cui-topic-slider__more {
+  color: var(--cui-color-navy);
+  text-decoration: underline;
 }
 
 /* Carousel's default nav position (-1.4rem outside its own edge) assumes a

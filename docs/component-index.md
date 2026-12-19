@@ -236,22 +236,22 @@ _internal_ = not exported from src/index.js.
 
 ### Toast
 
-`src/components/feedback/Toast.vue`
+`src/components/feedback/Toast.vue`: One toast message:
 
-- props: `variant`: String = 'info'; `title`: String = ''; `live`: Boolean = true
+- props: `variant`: String = 'info'; `title`: String = ''; `live`: Boolean = true; `focusTarget`: String|Object = null
 - emits: dismiss
 - slots: default
 - builds on: CloseButton
-- helpers: i18n(t)
+- helpers: i18n(t); focus(focusElement)
 - used by: ToastContainer
 
 ### ToastContainer
 
 `src/components/feedback/ToastContainer.vue`: Drop this once near the root of the app (e.g.
 
-- props: `position`: String (top-right|top-left|bottom-right|bottom-left) = 'top-right'
+- props: `position`: String (top-right|top-left|bottom-right|bottom-left) = 'top-right'; `focusTarget`: String|Object = '#main-content, main'
 - builds on: Toast
-- helpers: useToast(useToast)
+- helpers: useToast(useToast); focus(focusElement)
 
 ## components/forms
 
@@ -539,11 +539,11 @@ _internal_ = not exported from src/index.js.
 
 `src/sections/AlertBanner.vue`: A full-width, page-top strip:
 
-- props: `variant`: String (info|success|warning|danger|neutral) = 'warning'; `text`: String **required**; `action`: Object = null: { label, href, newTab? }; `dismissible`: Boolean = true; `dismissLabel`: String; `fixed`: Boolean = false: sticky above a sticky header; `align`: String (left|center|right) = 'left'
+- props: `variant`: String (info|success|warning|danger|neutral) = 'warning'; `text`: String **required**; `action`: Object = null: { label, href, newTab? }; `dismissible`: Boolean = true; `dismissLabel`: String; `fixed`: Boolean = false: sticky above a sticky header; `align`: String (left|center|right) = 'left'; `focusTarget`: String|Object = null
 - emits: dismiss
 - slots: icon, default
 - builds on: AppButton, CloseButton
-- helpers: i18n(t)
+- helpers: focus(focusElement); i18n(t)
 
 ### AppointmentSection
 
@@ -687,6 +687,6 @@ _internal_ = not exported from src/index.js.
 
 `src/sections/TopicSlider.vue`: Full-bleed, image-per-slide topic carousel:
 
-- props: `items`: Array **required**: [{ title, text, image, href, newTab?, linkLabel? }]; `moreLabel`: String; `adaptiveText`: Boolean = false; `align`: String (left|center|right) = 'left'; `title`: String = ''; `headingLevel`: Number = 3
+- props: `items`: Array **required**: [{ title, text, image, href, newTab?, linkLabel? }]; `moreLabel`: String; `adaptiveText`: Boolean = true; `align`: String (left|center|right) = 'left'; `title`: String = ''; `headingLevel`: Number = 3
 - builds on: Carousel, NewTabHint, CuiLink
 - helpers: security(sanitizeCssUrl); imageTone(loadImageTone); i18n(t); useId(useId)

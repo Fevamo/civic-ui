@@ -72,3 +72,5 @@ function markAllRead() {
 ## Accessibility notes
 
 Each notification is a real `<button>`. Unread rows start their accessible name with "Unread:" (`notifications.unreadItem`) and are described by "Mark as read" (`notifications.markRead`), so read/unread isn't conveyed by the dot and the bolder title alone (WCAG 1.3.1). The bell's name includes the unread count.
+
+"Mark all read" disappears when the last unread item is marked read. If it had focus, focus moves back to the bell trigger instead of falling to `<body>` (WCAG 2.4.3).

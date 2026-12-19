@@ -1,6 +1,6 @@
 # TopicSlider
 
-A full-bleed, image-per-slide topic carousel: one large photo per slide on a navy field, a headline sized for impact, and an optional "learn more" link. It's built on top of the plain `Carousel` primitive, so slides swipe on touch and step through with the carousel's own prev/next controls.
+A full-bleed, image-per-slide topic carousel: one large photo per slide on a navy field, a legibility scrim, a headline sized for impact, and an optional "learn more" link. It's built on top of the plain `Carousel` primitive, so slides swipe on touch and step through with the carousel's own prev/next controls.
 
 ## Import
 
@@ -62,4 +62,4 @@ import school from '../../assets/photos/school.jpg'
 | `align` | `'left' \| 'center' \| 'right'` | `'left'` | Horizontal position of the text block within each full-bleed slide. |
 | `title` | `string` | `''` | A visually hidden `h2` that names the section and gives the slide titles a parent heading. |
 | `headingLevel` | `number` | `3` | Heading level (2-6) of the slide titles. Without a `title`, set it to fit the page outline (WCAG 1.3.1). |
-| `adaptiveText` | `boolean` | `false` | Opt-in only. Samples each slide's image and switches that slide's text to a dark-on-light treatment when the photo reads as visually light, instead of always assuming a dark photo. |
+| `adaptiveText` | `boolean` | `true` | Samples each slide's image and switches that slide to a light scrim with dark text when the photo reads as visually light. Set to `false` to always use the default navy scrim with white text. |

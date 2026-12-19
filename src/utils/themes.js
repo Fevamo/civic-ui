@@ -7,6 +7,8 @@
 // `eyebrow` is the small uppercase kicker above a hero title: checked for
 // normal-text contrast (4.5:1), since it's small; generatePalette() derives
 // it per palette the same way.
+import { ref } from 'vue'
+
 export const sectionThemes = {
   navy: { bg: '#001d35', text: 'rgba(255, 255, 255, 0.86)', heading: '#ffffff', eyebrow: '#ffed3e' },
   purple: { bg: '#3b2781', text: 'rgba(255, 255, 255, 0.86)', heading: '#ffed3e', eyebrow: '#ffed3e' },
@@ -58,7 +60,18 @@ const COLOR_RE = /^(#|rgb|hsl)/i
 // and falls back to the shipped value otherwise.
 const SHIPPED_THEMES = JSON.parse(JSON.stringify(sectionThemes))
 
+// sectionThemes is a plain mutable object (applyPalette() rewrites it in
+// place), so Vue computed values built from it would otherwise keep their
+// first result. Reading this revision inside themeColors() makes those
+// computed values re-evaluate after a palette change or reset.
+const themeRevision = ref(0)
+
+export function touchSectionThemes() {
+  themeRevision.value++
+}
+
 export function themeColors(key) {
+  void themeRevision.value
   if (!hasOwn(sectionThemes, key)) return null
   const name = hasOwn(SHIPPED_THEMES, key) ? key : themeRoles[key]
   const theme = sectionThemes[key] || {}

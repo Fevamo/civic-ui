@@ -4,6 +4,8 @@ import { describe, it, expect, afterEach } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
 import Alert from '../../src/components/feedback/Alert.vue'
+import AlertBanner from '../../src/sections/AlertBanner.vue'
+import Toast from '../../src/components/feedback/Toast.vue'
 import BackToTop from '../../src/components/navigation/BackToTop.vue'
 
 describe('focus handoff', () => {
@@ -27,6 +29,39 @@ describe('focus handoff', () => {
     const next = document.getElementById('next')
     expect(document.activeElement).toBe(next)
     expect(next.getAttribute('tabindex')).toBe('-1')
+    wrapper.unmount()
+  })
+
+  it('a dismissed AlertBanner hands focus to focusTarget', async () => {
+    document.body.innerHTML = '<h2 id="next">Results</h2><div id="app"></div>'
+    const wrapper = mount(AlertBanner, {
+      props: { text: 'Office closed.', focusTarget: '#next' },
+      attachTo: '#app',
+      global: { stubs: { transition: false } }
+    })
+    const close = wrapper.find('button')
+    close.element.focus()
+    await close.trigger('click')
+    await nextTick()
+    expect(wrapper.emitted('dismiss')).toHaveLength(1)
+    expect(document.activeElement).toBe(document.getElementById('next'))
+    wrapper.unmount()
+  })
+
+  it('a dismissed Toast hands focus to focusTarget', async () => {
+    document.body.innerHTML = '<h2 id="next">Results</h2><div id="app"></div>'
+    const wrapper = mount(Toast, {
+      props: { focusTarget: '#next' },
+      slots: { default: 'Saved.' },
+      attachTo: '#app',
+      global: { stubs: { transition: false } }
+    })
+    const close = wrapper.find('button')
+    close.element.focus()
+    await close.trigger('click')
+    await nextTick()
+    expect(wrapper.emitted('dismiss')).toHaveLength(1)
+    expect(document.activeElement).toBe(document.getElementById('next'))
     wrapper.unmount()
   })
 

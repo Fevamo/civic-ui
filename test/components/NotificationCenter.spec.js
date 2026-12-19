@@ -1,5 +1,6 @@
 // WCAG 1.3.1: read/unread is not only the dot and a bolder title.
 import { describe, it, expect, afterEach } from 'vitest'
+import { defineComponent, h, reactive } from 'vue'
 import { mount } from '@vue/test-utils'
 import NotificationCenter from '../../src/components/navigation/NotificationCenter.vue'
 
@@ -39,5 +40,27 @@ describe('NotificationCenter', () => {
     const wrapper = await open()
     await wrapper.findAll('.cui-notif-center__item')[0].trigger('click')
     expect(wrapper.emitted('mark-read')).toEqual([[1]])
+  })
+
+  it('returns focus to the trigger when "Mark all read" disappears', async () => {
+    const state = reactive({ items: items.map((item) => ({ ...item })) })
+    const Parent = defineComponent({
+      setup() {
+        return () =>
+          h(NotificationCenter, {
+            items: state.items,
+            onMarkAllRead: () => state.items.forEach((item) => (item.read = true))
+          })
+      }
+    })
+    const wrapper = mount(Parent, { attachTo: document.body })
+    await wrapper.find('.cui-notif-center__trigger').trigger('click')
+    const markAll = wrapper.find('.cui-notif-center__mark-all')
+    markAll.element.focus()
+    await markAll.trigger('click')
+    await wrapper.vm.$nextTick()
+    expect(wrapper.find('.cui-notif-center__mark-all').exists()).toBe(false)
+    expect(document.activeElement).toBe(wrapper.find('.cui-notif-center__trigger').element)
+    wrapper.unmount()
   })
 })

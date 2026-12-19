@@ -28,7 +28,7 @@ import {
   clamp,
   CONTRAST
 } from './color'
-import { sectionThemes, addRoleAliases } from './themes'
+import { sectionThemes, addRoleAliases, touchSectionThemes } from './themes'
 import { hasOwn } from './security'
 
 export const paletteRoles = [
@@ -661,6 +661,7 @@ export function applyPalette(result, options = {}) {
       if (hasOwn(source, field) && typeof source[field] === 'string' && parseColor(source[field])) sectionThemes[key][field] = source[field]
     }
   }
+  touchSectionThemes()
 
   return () => resetPalette({ document: doc, styleId: id })
 }
@@ -690,4 +691,5 @@ export function resetPalette(options = {}) {
   for (const key of Object.keys(shippedSectionThemes)) {
     if (hasOwn(sectionThemes, key)) Object.assign(sectionThemes[key], shippedSectionThemes[key])
   }
+  touchSectionThemes()
 }

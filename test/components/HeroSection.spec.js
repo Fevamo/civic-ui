@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, afterEach, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import HeroSection from '../../src/sections/HeroSection.vue'
 
@@ -63,5 +63,56 @@ describe('HeroSection stage image (WCAG 1.1.1)', () => {
     const img = mount(HeroSection, { props: { title: 'T', stage: true, image: '/a.jpg' } }).find('img')
     expect(img.attributes('alt')).toBe('')
     expect(img.attributes('aria-hidden')).toBe('true')
+  })
+})
+
+describe('HeroSection background video (WCAG 2.2.2)', () => {
+  const originalMatchMedia = window.matchMedia
+  const setReducedMotion = (reduce) => {
+    window.matchMedia = () => ({ matches: reduce, media: '', addEventListener() {}, removeEventListener() {} })
+  }
+  let play
+  let pause
+
+  afterEach(() => {
+    window.matchMedia = originalMatchMedia
+    vi.restoreAllMocks()
+  })
+
+  function mountVideo() {
+    play = vi.spyOn(window.HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined)
+    pause = vi.spyOn(window.HTMLMediaElement.prototype, 'pause').mockImplementation(() => {})
+    return mount(HeroSection, { props: { title: 'T', stage: true, video: '/bg.mp4' } })
+  }
+
+  it('never starts playback when prefers-reduced-motion is set', async () => {
+    setReducedMotion(true)
+    const wrapper = mountVideo()
+    await wrapper.vm.$nextTick()
+    expect(wrapper.find('video').attributes('autoplay')).toBeUndefined()
+    expect(play).not.toHaveBeenCalled()
+    expect(pause).toHaveBeenCalled()
+    expect(wrapper.find('.cui-hero__video-toggle').attributes('aria-label')).toBe('Play background video')
+    wrapper.unmount()
+  })
+
+  it('starts playback on mount without reduced motion and toggles pause and play', async () => {
+    setReducedMotion(false)
+    const wrapper = mountVideo()
+    await wrapper.vm.$nextTick()
+    const video = wrapper.find('video')
+    expect(video.attributes('autoplay')).toBeUndefined()
+    expect(play).toHaveBeenCalledTimes(1)
+    const toggle = wrapper.find('.cui-hero__video-toggle')
+    expect(toggle.attributes('aria-label')).toBe('Pause background video')
+
+    await toggle.trigger('click')
+    expect(pause).toHaveBeenCalledTimes(1)
+    expect(toggle.attributes('aria-label')).toBe('Play background video')
+
+    await toggle.trigger('click')
+    expect(play).toHaveBeenCalledTimes(2)
+    expect(toggle.attributes('aria-label')).toBe('Pause background video')
+    wrapper.unmount()
   })
 })

@@ -93,6 +93,7 @@ Requires a `<ToastContainer />` mounted somewhere in the app, `useToast()` manag
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `position` | `'top-right' \| 'top-left' \| 'bottom-right' \| 'bottom-left'` | `'top-right'` | Corner the toast stack anchors to. |
+| `focusTarget` | `string \| HTMLElement` | `'#main-content, main'` | Receives focus when the last toast closes while its close button had focus, instead of `<body>`. With more toasts left, focus moves to the next toast's close button. |
 
 **`Toast`**: rendered internally by `ToastContainer` for each queued message. Render it directly only if you're building your own queue outside `useToast()`.
 
@@ -101,6 +102,7 @@ Requires a `<ToastContainer />` mounted somewhere in the app, `useToast()` manag
 | `variant` | `'info' \| 'success' \| 'warning' \| 'danger'` | `'info'` | |
 | `title` | `string` | | Optional bold heading above the message. |
 | `live` | `boolean` | `true` | Whether the toast is its own live region (`role="alert"`/`"status"`). `ToastContainer` sets it to `false` and provides the live regions itself. |
+| `focusTarget` | `string \| HTMLElement` | `null` | Standalone `Toast` only: where focus goes when the close button had focus and the toast is dismissed. `ToastContainer` handles focus itself. |
 
 ## Events
 
@@ -123,4 +125,5 @@ Requires a `<ToastContainer />` mounted somewhere in the app, `useToast()` manag
 - **Announcements (WCAG 4.1.3).** Many screen readers only announce changes inside a live region that already existed. `ToastContainer` therefore always renders two live regions (`aria-live="assertive"` for `warning`/`danger`, `aria-live="polite"` for the rest) even while empty, and renders each toast into the matching one. Urgent toasts stack above the others. A standalone `Toast` (outside the container) keeps its own `role="alert"`/`"status"`.
 - **Timing (WCAG 2.2.1).** A toast that vanishes on its own is a time limit on reading it, and pausing on hover/focus alone isn't enough (a screen-reader user never hovers it). So `danger` and `warning` toasts stay until dismissed, every other auto-closing toast lasts at least 10 s, and `configureToast({ duration: 0 })` lets an app offer its users "never close automatically". Hovering or focusing a toast still pauses its timer.
 - **Variant in words.** Like `Alert`, each toast starts with a visually hidden prefix ("Error:", "Warning:", "Success:", "Information:"), because its variant is otherwise only a color. Same `alert.prefix.*` locale keys as `Alert`.
+- **Focus after closing (WCAG 2.4.3).** Closing a toast removes its close button. If that button had focus, `ToastContainer` moves focus to the next remaining toast's close button, or to `focusTarget` (the main content by default) when it was the last one. A standalone `Toast` takes its own `focusTarget` for the same handoff.
 - **Never put important content only in a toast.** Errors that block the user, and anything they need to act on later, belong on the page as well (e.g. an `Alert` next to the form).
